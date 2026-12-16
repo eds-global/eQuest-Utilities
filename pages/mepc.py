@@ -1622,6 +1622,8 @@ if uploaded_0_degree is not None and uploaded_proposed_file is not None:
             st.markdown('<h7 style="color:red;">Cooling Tower and Condenser Water</h7>', unsafe_allow_html=True)
             if pva_primary.empty == True:
                 st.info("No chilled water data found in Water-Side HVAC.")
+            elif pva_tower.empty or pva_tower_p.empty:
+                st.info("No cooling tower data found in the PV-A report of the Baseline/Proposed SIM file (model may have no cooling towers).")
             else:
                 # -----------------------------
                 # MODEL INPUTS + UNITS

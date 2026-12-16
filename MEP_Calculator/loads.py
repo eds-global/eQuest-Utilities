@@ -74,16 +74,34 @@ def get_PVA_Pumps(name):
     return result_df
 
 def get_PVA_Tower(name):
+    tower_columns = [
+        "Equipment type Attached to",
+        "Capacity(MBTU/HR)",
+        "Flow (GAL/MIN)",
+        "Number OF Cells",
+        "Fan Power per Cell(kW)",
+        "Spray Power per Cell(kW)",
+        "Auxilary(kW)"
+    ]
     with open(name) as f:
         flist = f.readlines()
 
-        sva_counts = [] 
+        sva_counts = []
+        numend = None
         for num, line in enumerate(flist, 0):
             if 'COOLING TOWERS *' in line:
                 sva_counts.append(num)
             if 'PS-A' in line:
                 numend = num
-        numstart = sva_counts[0] 
+
+        # No cooling towers in this model (no 'COOLING TOWERS *' section in PV-A):
+        # return an empty table with the expected columns instead of crashing.
+        if not sva_counts:
+            return pd.DataFrame(columns=tower_columns)
+        if numend is None:
+            numend = len(flist)
+
+        numstart = sva_counts[0]
         sva_rpt = flist[numstart:numend]
         
         sva_str = []
@@ -100,17 +118,12 @@ def get_PVA_Tower(name):
             sva_list.insert(0,space_name)
             result.append(sva_list)
 
+        if not result:
+            return pd.DataFrame(columns=tower_columns)
+
         df = pd.DataFrame(result)
-        df.columns = [
-            "Equipment type Attached to",
-            "Capacity(MBTU/HR)",
-            "Flow (GAL/MIN)",
-            "Number OF Cells",
-            "Fan Power per Cell(kW)",
-            "Spray Power per Cell(kW)",
-            "Auxilary(kW)"
-        ]
-        
+        df.columns = tower_columns
+
     return df
 
 
